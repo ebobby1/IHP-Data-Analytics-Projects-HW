@@ -8,15 +8,15 @@ output:
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
 ```
 
-```{r}
+```{r, echo=FALSE}
 library(foreign)
 db <- read.csv("diabetes.csv", header = TRUE)
 ```
 
-```{r}
+```{r, echo=FALSE}
 if (!require(psych)) install.packages("psych")
 if (!require(dplyr)) install.packages('dplyr')
 if (!require(tidyverse)) install.packages(tidyverse)
@@ -41,7 +41,7 @@ db <- db %>% drop_na (BMI, weight, waist_hip_ratio, total_cholesterol, hdl, glyc
 
 Patients with missing values were not included in the analysis. 360 patients with complete information were included from total of 403.
 
-```{r}
+```{r, echo=FALSE}
 # Rename columns
 db <- db %>% rename(a1c = glycosoloatedhgb)
 db <- db %>% rename(tcl = total_cholesterol)
@@ -51,11 +51,11 @@ db <- db %>% rename(glucose = stabilized.glucose)
 
 The following graphics explore the distribution of the data
 
-```{r}
+```{r, echo=FALSE}
 hist(db$age, main = "Participant Ages", xlab = "Years")
 ```
 
-```{r}
+```{r, echo=FALSE}
 db %>%
   mutate(gender = ifelse(gender == 0, "Male", "Female")) %>%
   group_by(gender) %>%  
@@ -66,11 +66,11 @@ db %>%
 
 There were 210 female participants with an average age of 46.5 years and 150 male participants with an average age of 48.5 years.
 
-```{r}
+```{r, echo=FALSE}
 hist(db$a1c, main = "HbA1c Distribution", xlab = "HbA1c")
 ```
 
-```{r}
+```{r, echo=FALSE}
 summary(db$a1c)
 ```
 
@@ -85,7 +85,7 @@ boxplot(a1c ~ dbdiag, data = db, names = c("No Diabetes Diagnosis", "Diagnosed D
 
 From the above boxplot we can see that the distribution of HgA1c range is higher in patients with a diabetes diagnosis versus no diabetes diagnosis. HbA1c lab value is used in diagnosis of diabetes.
 
-```{r}
+```{r, echo=FALSE}
 dplyr::group_by(db, dbdiag) %>%
 dplyr::summarise(
   count = n(),  
@@ -96,21 +96,21 @@ dplyr::mutate(diabetes_status = ifelse(dbdiag == 1, "Diabetes", "No Diabetes")) 
 dplyr::select(diabetes_status, count, Mean_A1C, SD_A1C)
 ```
 
-```{r}
+```{r, echo=FALSE}
 boxplot(db$BMI, main = "BMI Distribution", ylab = "BMI in kg/m2")
 ```
 
-```{r}
+```{r, echo=FALSE}
 summary(db$BMI)
 ```
 
 The CDC classifies BMI into several categories Underweight: less than 18.5 Healthy weight: 18.5 to less than 25 Overweight: 25 to less than 30 Obesity: 30 or greater
 
-```{r}
+```{r, echo=FALSE}
 boxplot(waist_hip_ratio ~ gender, data = db, names = c("Males", "Females"), main = "Waist/Hip Ratio Distribution by Gender", xlab = "Gender")
 ```
 
-```{r}
+```{r, echo=FALSE}
 summary(db$waist_hip_ratio)
 ```
 
@@ -129,21 +129,21 @@ db %>%
 
 Waist-to-hip ratio (WHR) is used as an indicator of health. It is calculated by waist circumference measurement divided by hip circumference measurement. According to the World Health Organization a WHR greater than 0.90 inches for men and greater than 0.85 for women is an indication for significant risk of metabolic complications.
 
-```{r}
+```{r, echo=FALSE}
 boxplot(db$tcl, main = "Total Cholesterol Distribution", ylab = "mg/dL")
 ```
 
-```{r}
+```{r, echo=FALSE}
 summary(db$tcl)
 ```
 
 Total Cholesterol Ranges as defined by the American Heart Association Normal: less than 200mg/dL Borderline high: 200-239mg/dL High: 240mg/dL or greater
 
-```{r}
+```{r, echo=FALSE}
 boxplot(hdl ~ gender, data = db, names = c("Males", "Females"), main = "HDL Distribution by Gender", xlab = "Gender", ylab = "mg/dL")
 ```
 
-```{r}
+```{r, echo=FALSE}
 db %>%
   mutate(gender = ifelse(gender == 0, "Male", "Female")) %>%
   group_by(gender) %>%
@@ -162,13 +162,13 @@ According to Mayo Clinic High Density Lipid Protein or HDL level recommendations
 boxplot(db$glucose, main = "Glucose Level Distribution", ylab = "mg/dL")
 ```
 
-```{r}
+```{r, echo=FALSE}
 summary(db$glucose)
 ```
 
 According to the National Institute of Health in healthy individuals glucose levels are typically stable between 80 and 120 mg/dL. Elevated or depressed glucose levels are a symptom of diabetes which is diagnosed, in part, on elevated HbA1c.
 
-```{r}
+```{r, echo=FALSE}
 db.cor <- db[c("a1c", "BMI","weight","waist_hip_ratio", "tcl", "hdl", "glucose")]
 cor(db.cor)
 ```
@@ -177,22 +177,22 @@ Above is a Pearson's correlation table, evaluating statistical probability of co
 
 # Part 4
 
-```{r}
+```{r, echo=FALSE}
 
 db.partial <- db[c("a1c", "BMI", "weight", "waist_hip_ratio", "tcl", "hdl", "glucose")]
 ```
 
-```{r}
+```{r, echo=FALSE}
 if (!require(PerformanceAnalytics)) install.packages("PerformanceAnalytics")
 library(PerformanceAnalytics)
 chart.Correlation(db.partial, histogram = TRUE)
 ```
 
-```{r}
+```{r, echo=FALSE}
 regHgA1c <- lm(a1c~BMI+weight+waist_hip_ratio+tcl+hdl+glucose, data = db)
 ```
 
-```{r}
+```{r, echo=FALSE}
 if (!require(jtools)) install.packages('jtools')
 library(jtools)
 summ(regHgA1c, confint = TRUE)
@@ -204,7 +204,7 @@ HgA1c = 0.02*BMI - 0*weight + 1.89*waist_hip_ratio + 0.01*TCL - 0.01*HDL + 0.03*
 
 Based on the above linear regression and confidence interval, with a significance level of 0.05, in our population of interest, we are 95% confident that for every one unit increase in a person's total cholesterol their HgA1c is predicted to increase at most 0.01 mg/dL or may not increase at all. And in our population of interest, we are 95% confident that for every one unit increase in a person's glucose their HgA1c is predicted to increase at least 0.02 and at most 0.03 mg/dL. We can place strong confidence in these confidence intervals because the p-values are < 0.01. We do not have sufficient confidence in a relationship between HgA1c and BMI, weight, waist to hip ratio and HDL based on the respective p-values. 
 
-```{r}
+```{r, echo=FALSE}
 if (!require(interactions)) install.packages('interactions')
 library(interactions)
 interact_plot(regHgA1c, pred = tcl, modx = glucose, plot.points = TRUE)
@@ -218,7 +218,7 @@ The data was collected from Black participants living in rural Virginia, it is r
 
 ##Residual errors are uncorrelated with all independent variables test
 
-```{r}
+```{r, echo=FALSE}
 if (!require(car)) install.packages('car')
 library(car)
 residualPlots(regHgA1c)
@@ -226,12 +226,12 @@ residualPlots(regHgA1c)
 
 Glucose graph line appears to be curved and the p value is 0.013, which is significant, indicating glucose correlates with residuals, However the Tukey's test p value is 0.29 which is not below the significance value, but may still be indicative that there is a better suited model than the one used.  
 
-```{r}
+```{r, echo=FALSE}
 #made a new regression model w/out variable glucose
 reg2 <- lm(a1c~BMI+weight+waist_hip_ratio+tcl+hdl, data = db)
 ```
 
-```{r}
+```{r, echo=FALSE}
 residualPlots(reg2)
 ```
 
@@ -241,32 +241,32 @@ TCL and fitted values still have a strong curve so fails. Also Tukey's test is 0
 reg3 <- lm(a1c~BMI+weight+waist_hip_ratio+hdl, data = db)
 ```
 
-```{r}
+```{r, echo=FALSE}
 #run another residual plot w/out tcl or glucose
 residualPlots(reg3)
 ```
 
 Testing Residual Error distribution
 
-```{r}
+```{r, echo=FALSE}
 db.partial$resid <- resid(regHgA1c)
 ```
-```{r}
+```{r, echo=FALSE}
 hist(db.partial$resid)
 ```
-```{r}
+```{r, echo=FALSE}
 
 library(car)
 qqPlot(db.partial$resid)
 ```
-```{r}
+```{r, echo=FALSE}
 shapiro.test(db.partial$resid)
 ```
 
 Based on the results of the histogram, the qqplot and Shapiro-Wilk test it would appear the residuals are not evenly distributed. This violates the linear assumption that residuals are distributed evenly.  
 
 Test Autocorrelation of residuals
-```{r}
+```{r, echo=FALSE}
 plot(seq(1:nrow(db.partial)),db.partial$resid, )
 ```
 There is a strong band of data points across the plot, again indicating that the residuals are not normally distributed, failing the linear tests of assumption.  
@@ -274,54 +274,54 @@ There is a strong band of data points across the plot, again indicating that the
 
 Multicollinearity test
 
-```{r}
+```{r, echo=FALSE}
 #made a partial dataset with only independent variables
 db.iv <- db[c("glucose", "BMI", "weight", "waist_hip_ratio", "tcl", "hdl")]
 ```
 
-```{r}
+```{r, echo=FALSE}
 cor(db.iv)
 ```
 Based on the correlation table of independent variables it would appear that weight has the most significant correlations with HDL, waist to hip ratio, and in particular BMI, which is reasonable given weight is used to calculate BMI.  
 
 
-```{r}
+```{r, echo=FALSE}
 # I can rerun regression removing weight variable to see if that makes a difference
 db2 <- db[c("a1c", "BMI", "waist_hip_ratio", "tcl", "hdl", "glucose")] #dataset w/out weight
 regdb2 <- lm(a1c~BMI+waist_hip_ratio+tcl+hdl+glucose, data = db) #new regression on dataset
 db2$resid <- resid(regdb2) #residual column in new dataset
 ```
 
-```{r}
+```{r, echo=FALSE}
 residualPlots(regdb2)
 ```
 
 
 The residual plot of glucose is still showing that there may be correlation between residuals and glucose.  Which is not unreasonable because HgA1c is a reflection of glucose levels over time so it is understandable that a regression would show correlation.  
 
-```{r}
+```{r, echo=FALSE}
 #made a partial dataset with only independent variables
 dbiv2 <- db[c("glucose", "BMI", "waist_hip_ratio", "tcl", "hdl")]
 cor(dbiv2)
 ```
-It would appear that the independent variables are not stronly correlated with each other after removing weight variable.  
+It would appear that the independent variables are not strongly correlated with each other after removing weight variable.  
 
 
 ##Testing Homoscedasticity of Residual Errors
 
-```{r}
+```{r, echo=FALSE}
 residualPlots(regdb2, ~1, fitted=TRUE)
 ```
 The residuals appear to be heteroscedastic as evidenced by the strong grouping on the graph above, this fails the linear test of assumption of homoscedasticity.  
 
 
-```{r}
+```{r, echo=FALSE}
 db3 <- db[c("a1c", "BMI", "waist_hip_ratio", "tcl", "hdl")] #dataset without weight or glucose
 regdb3 <- lm(a1c~BMI+waist_hip_ratio+tcl+hdl, data = db) #new regression on dataset
 db3$resid <- resid(regdb3) #residual column in new dataset
 ```
 
-```{r}
+```{r, echo=FALSE}
 residualPlots(regdb3)
 ```
 The results again show correlation as they did above when removing other variables.  It would appear that linear regression may not be an appropriate model for this data set.  This is because multiple tests of linear assumption were failed thus we cannot trust the validity of the linear model.  The independent variables were chosen because they are typically viewed as indicators of health and it would be logical that the variables may correlate with one another.  A non-linear approach may be more appropriate for this data set, such as logistic regression which could be used to "compare the relative odds of the occurrence of the outcome of interest, given exposure to the variable of interest," (Bzovsky, 2022).  

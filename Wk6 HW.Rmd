@@ -1,0 +1,264 @@
+---
+title: "Week 6B HW"
+author: "Ellen Bobby"
+date: "2024-11-29"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+##Task 1 Load the NHANES data in R on your computer.
+```{r}
+if(!require(NHANES)) install.packages("NHANES")
+library(NHANES)
+data(NHANES)
+```
+##Task 2 Provide a standardized dataset description of the data you are using in this assignment.
+NHANES is survey data collected by the US National Center for Health Statistics (NCHS) which has conducted a series of health and nutrition surveys since the early 1960's. Since 1999 approximately 5,000 individuals of all ages are interviewed in their homes every year and complete the health examination component of the survey. The health examination is conducted in a mobile examination centre (MEC). The NHANES target population is "the non-institutionalized civilian resident population of the United States". 
+```{r}
+summary(NHANES)
+dim(NHANES)
+cat("The dataset has", nrow(NHANES), "observations and", ncol(NHANES), "variables.\n")
+```
+
+##Task 3 Make a copy of the NHANES data called d.
+```{r}
+d <- NHANES
+```
+
+##Task 4 Recode the dependent variable PhysActive into a dummy variable, for you to use in a logistic regression model later in the assignment.
+```{r}
+if (!require(fastDummies)) install.packages('fastDummies')
+library(fastDummies) 
+
+d <- dummy_cols(d,select_columns = c("PhysActive"))
+```
+##Task 5b Identify at least two continuous numeric and two categorical variables that you suspect might be associated with our outcome of interest, physical activity.
+```{r}
+?NHANES
+```
+DV: Physical Activity
+IVs continuous: Age & BMI
+IVs Categorical: HealthGen Depressed
+
+##Task 6 Write the question of interest that you have decided to answer using a logistic regression model. 
+What is the relationship between physical activity and Age, BMI, Self Reported General Health and Self Reported Depressed.  
+
+##Task 7 Create any necessary dummy variables. 
+```{r}
+d <- dummy_cols(d,select_columns = c("Depressed", "HealthGen"))
+```
+
+##Task8 Remove all unnecessary variables from d. 
+```{r}
+d <- d[c("PhysActive","PhysActive_Yes","PhysActive_No","Age","BMI","HealthGen","HealthGen_Excellent","HealthGen_Vgood","HealthGen_Good","HealthGen_Fair","HealthGen_Poor","Depressed","Depressed_None","Depressed_Several","Depressed_Most")]
+```
+
+```{r}
+#Check names of columns
+names(d)
+```
+
+
+##Task 9 remove all observations with missing values of your required variables. It is critical to only do this task after you have removed all unnecessary variables.
+```{r}
+d <- na.omit(d)
+```
+
+##Task 10 Descriptively explore your data by making at least a total of four visualizations,two-way tables, or other summary statistics.
+```{r}
+hist(d$Age) #show age distribution of data
+```
+```{r}
+hist(d$BMI) #show BMI distribution
+```
+
+
+```{r}
+with(d, table(PhysActive,Depressed))
+```
+
+```{r}
+with(d, table(PhysActive,HealthGen))
+```
+```{r}
+summary(d)
+```
+
+##Task 11Task 11: Run a logistic regression to answer your question of interest. Save this as that shows the estimated coefficients in logit that shows odds ratios and 95% logit1. Create a summary table of logit1 confidence intervals for those odds ratios.
+```{r}
+logit1 <- glm(PhysActive_Yes ~ BMI + Age + HealthGen_Excellent + HealthGen_Vgood + HealthGen_Good + HealthGen_Fair + Depressed_None + Depressed_Several, data = d, family = "binomial") #HealthGen_Poor and Depressed_Most left out for ref
+```
+```{r}
+summary(logit1)
+```
+
+```{r}
+if (!require(jtools)) install.packages('jtools')
+library(jtools) 
+
+summ(logit1, exp = TRUE, confint = TRUE)
+```
+
+##Task 12 Choose the estimated logit coefficient for one independent variable. Show how we can convert this logit into an odds ratio, just for that one independent variable.
+Age coefficient est: -0.020044
+
+```{r}
+exp(-0.020044)
+```
+
+##Task 13 For your sample, interpret the estimated odds ratios for all independent variables in logit1.
+
+For every one unit increase in BMI, there is a predicted 3% lower odds of being physically active controlling for all other independent variables.  
+For every one year increase in Age, there is a predicted 2% lower odds of being physically active controlling for all other independent variables.  
+For participants who self report GenHealth as excellent there is a 868% increase of being physically active compared to those who report poor general Health, controlling for all other independent variables.
+For participants who self report GenHealth as very good there is a 649% increase of being physically active compared to those who report poor general Health, controlling for all other independent variables.
+For participants who self report GenHealth as good there is a 319% increase of being physically active compared to those who report poor general Health, controlling for all other independent variables.
+For participants who self report GenHealth as fair there is a 138% increase of being physically active compared to those who report poor general Health, controlling for all other independent variables.
+For participants who self report Depressed as None there is a 71% increase of being physically active compared to those who self reported Depressed as Most, controlling for all other independent variables.
+For participants who self report Depressed as Several there is a 37% increase of being physically active compared to those who self reported Depressed as Most, controlling for all other independent variables.
+
+##Task 14 For your population of interest, interpret the relationship between the dependent variable and each independent variable in logit1. 
+
+We are 95% confident that for every one-unit increase in BMI, there is a predicted 2-4% decrease in the odds of being physically active in our population of interest, controlling for all other independent variables.
+
+We are 95% confident that for every one year increase in Age, there is a predicted 2% decrease in the odds of being physically active in our population of interest, controlling for all other independent variables.
+
+We are 95% confident that for participants who self report GenHealth as Excellent, there is a predicted 500-1461% increase in the odds of being physically active compared to those who rate GenHealth as Poor, in our population of interest, controlling for all other independent variables.
+
+We are 95% confident that for participants who self report GenHealth as Very Good, there is a predicted 374-1085% increase in the odds of being physically active compared to those who rate GenHealth as Poor, in our population of interest, controlling for all other independent variables.
+
+We are 95% confident that for participants who self report GenHealth as Good, there is a predicted 166-560% increase in the odds of being physically active compared to those who rate GenHealth as Poor, in our population of interest, controlling for all other independent variables.
+
+We are 95% confident that for participants who self report GenHealth as Fair, there is a predicted 49-280% increase in the odds of being physically active compared to those who rate GenHealth as Poor, in our population of interest, controlling for all other independent variables.
+
+We are 95% confident that for participants who self report Depressed as None, there is a predicted 36-114% increase in the odds of being physically active compared to those who rated Depressed as Most, in our population of interest, controlling for all other independent variables.
+
+We are 95% confident that for participants who self report Depressed as Several, there is a predicted 6-76% increase in the odds of being physically active compared to those who rated Depressed as Most, in our population of interest, controlling for all other independent variables.
+
+##Task 15 Interpret the p-value for each independent variable in your logit1 summary table.
+The p-value for each of the independent variables above was less than 0.05 thus we can reject the null hypotheses.
+
+HA: There is a non-zero association/relationship between the odds of being physically active and BMI in the population of interest.
+
+HA: There is a non-zero association/relationship between the odds of being physically active and age in the population of interest.
+
+HA: There is a non-zero association/relationship between the odds of being physically active and self reported general health in the population of interest.
+
+HA: There is a non-zero association/relationship between the odds of being physically active and self reported depression in the population of interest.
+
+##Task 16 Create a two-way table that shows actual and predicted values of PhysActive.
+```{r}
+d$Active.Predict <- predict(logit1, type = "response") 
+#use our logistic regression model logit to generate predicted probabilities for every observation in our dataset
+```
+
+```{r}
+d$Predict.yes <- ifelse(d$Active.Predict>0.6,1,0)
+#create a new binary variable, which will be equal to 1 if a person’s predicted probability of being active is greater than 0.6
+```
+
+```{r}
+d[c("PhysActive_Yes","Active.Predict","Predict.yes")][181:200,]
+```
+
+```{r}
+with(d, table(PhysActive_Yes,Predict.yes))
+```
+
+##Task 17 Show all of the steps required to calculate Pseudo-R2 for logit1.
+
+```{r}
+summary(logit1)
+```
+Pseudo R^2 = 1- (8371.2/9145.8)
+0.0846946 = Pseudo R^2
+
+##Task 18 Calculate Pseudo-R2 for logit1 using R. 
+```{r}
+if (!require(DescTools)) install.packages('DescTools')
+library(DescTools)
+
+PseudoR2(logit1)
+```
+
+##Task 19: Run and interpret the results of the Hosmer-Lemeshow test on logit1.
+
+```{r}
+if (!require(ResourceSelection)) install.packages('ResourceSelection')
+library(ResourceSelection)
+
+hoslem.test(logit1$y,predict(logit1, type = "response"))
+```
+H0: Our logistic regression model fits our data well.
+HA: Our logistic regression model does not fit our data well.
+Based on the low p value supports the alternate hypothesis that this logistic regression model does not fit our data well.
+
+##Task 20: Create a second logistic regression model called logit2. Logit2 should be a copy of logit1 but with one fewer independent variable. 
+
+```{r}
+logit2 <- glm(PhysActive_Yes ~ BMI + Age + Depressed_None + Depressed_Several, data = d, family = "binomial") #Depressed_Most left out for ref, removed HealthGen for less IV
+```
+
+##Task 21: Conduct a likelihood ratio test to compare logit1 and logit2. What is the result?
+
+```{r}
+if (!require(lmtest)) install.packages('lmtest')
+library(lmtest)
+lrtest(logit1,logit2)
+```
+H0: The two logistic regression models being compared are not significantly different from each other.
+
+HA: The two logistic regression models being compared are significantly different from each other
+The very low p value indicates support for the alternate hypothesis, that the models are different.  
+
+##Task 22 Compare the AIC of logit1 and logit2. Which model is better according to AIC?
+
+```{r}
+AIC(logit1, logit2)
+```
+
+According to the AIC the first model is a better fit based on the lower AIC value.  Weird since AIC penalizes for too many IVs, so the IV of GenHealth must help w/ prediction of the model right?
+
+##Task 23 Create and interpret residual plots for logit1.
+
+```{r}
+if (!require(car))install.packages("car")
+library(car)
+residualPlots(logit1)
+```
+P value for Age is significant indicating that age does not fit well in the model. We could add a squared term for age like in week4B and rerun model. The line of fit in BMI has a curve to it which may mean that residual errors are correlated with independent variables.   
+
+##Task 24: Create and interpret marginal model plots for logit1.
+```{r}
+marginalModelPlots(logit1)
+```
+The graphs show that the model predictions and data are very close, for BMI and physically active, as evidenced by the overlap of red & blue lines.  The predicted and actual lines of Age and physically active is slightly off.  
+
+##Task 25: Test logit1 for multicollinearity and interpret the results.
+
+```{r}
+d.iv.cont <- d[c("Age","BMI")] #make a new dataframe w/ continuous numeric independent variables
+cor(d.iv.cont) #correlation matrix w/ only cont IV
+```
+
+BMI and Age are not showing high correlation, passes the assumption of multicollinearity.
+
+##Task 26: Examine for outliers and potentially influential observations using the methods demonstrated earlier in this week’s module. Interpret the results and explain how you would handle any problematic observations that you find.
+
+```{r}
+influenceIndexPlot(logit1)
+```
+
+```{r}
+outlierTest(logit1)
+```
+So according to this, ONLY observation 4357 is a potential outlier?
+
+```{r}
+influencePlot(logit1)
+```
+
+I would look at all the datapoints that are flagged as outliers, thankfully there are only a few for such a large dataset. Observation 4357 was shown as outlier in all 3 tests so even if upon examination it does not appear to be input error I think it should be excluded.  I also think that I would exclude the data points that were shown as outliers in 2 out of the 3 tests, and rerun the model to see if there is any change.    
